@@ -54,12 +54,22 @@ if uploaded_file is None:
     st.info("👆 请先上传广告数据文件，上传后自动生成概况与模拟表格。")
     st.stop()
 
+# ✅ 调试：能走到这里，说明文件已经传到后端了
+st.write("✅ 已收到文件：", uploaded_file.name, f"大小：{uploaded_file.size} 字节")
+
 # ---------- 读取Excel ----------
 try:
     xl = pd.ExcelFile(uploaded_file)
+    st.write("📋 识别到工作表：", xl.sheet_names)
+
     # 优先读取“源数据”表，没有则读第一张表
     sheet_name = "源数据" if "源数据" in xl.sheet_names else xl.sheet_names[0]
+    st.write("📖 准备读取工作表：", sheet_name)
+
     df_raw = pd.read_excel(uploaded_file, sheet_name=sheet_name)
+    st.write("✅ 读取成功，行数：", len(df_raw), "列数：", len(df_raw.columns))
+    st.write("📌 实际列名：", list(df_raw.columns))
+
 except Exception as e:
     st.error(f"❌ 文件读取失败：{e}")
     st.stop()
@@ -83,6 +93,7 @@ if col_ad_sales is None: missing.append("广告销售额")
 if missing:
     st.error(f"❌ 上传文件缺少核心列：{ '、'.join(missing) }，请检查表头后重新上传！")
     st.stop()
+
 
 # ---------- 数值清洗 ----------
 def to_num(series):
